@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/*
+ * KK Koprivnica – design tokeni
+ * Boje su izmjerene s klupskog logotipa:
+ *   zelena #009B4D · tamnozelena #144430 · narančasta #F18519 · žuta #EFE508
+ * Pravila kontrasta (WCAG AA):
+ *   - sitan tekst na bijeloj: green-700 / orange-700, nikad green-500 / orange-500
+ *   - žuta samo na tamnozelenoj pozadini
+ *   - tekst na narančastom gumbu: green-950
+ */
+@theme {
+  --color-green-50: #f1faf4;
+  --color-green-100: #e3f4ea;
+  --color-green-200: #bfe6cf;
+  --color-green-300: #86d0a6;
+  --color-green-400: #3fb874;
+  --color-green-500: #009b4d;
+  --color-green-600: #008a44;
+  --color-green-700: #007a3d;
+  --color-green-800: #0f5a39;
+  --color-green-900: #144430;
+  --color-green-950: #0a2219;
+
+  --color-orange-100: #fdebd8;
+  --color-orange-300: #f7b46e;
+  --color-orange-500: #f18519;
+  --color-orange-600: #d9730f;
+  --color-orange-700: #b85a06;
+
+  --color-yellow-400: #efe508;
+
+  --color-neutral-50: #f6f8f7;
+  --color-neutral-100: #eceff0;
+  --color-neutral-300: #c9d0cd;
+  --color-neutral-500: #6b7671;
+  --color-neutral-700: #3a4440;
+  --color-neutral-900: #151a18;
+
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-white);
+  color: var(--color-neutral-900);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-orange-500);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
