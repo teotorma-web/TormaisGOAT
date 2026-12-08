@@ -1,0 +1,17 @@
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { supabaseUrl } from "./env";
+
+/**
+ * Service role klijent: ZAOBILAZI RLS. Samo na serveru i samo za radnje koje
+ * javnost pokreće bez prijave, a baza ih inače ne dopušta (newsletter, kontakt forma).
+ * Nikad ga ne koristiti za čitanje sadržaja koji se prikazuje posjetiteljima.
+ */
+export function createServiceClient() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key)
+    throw new Error("Nedostaje SUPABASE_SERVICE_ROLE_KEY (samo server, vidi .env.example).");
+  return createClient(supabaseUrl(), key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
