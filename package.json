@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:db": "node tests/db/schema.test.mjs"
+    "test:db": "node tests/db/schema.test.mjs",
+    "db:types": "npx --yes supabase@3.5.0 gen types --remote --schema public > src/types/database.ts",
+    "db:check": "node --env-file=.env.local scripts/check-db.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

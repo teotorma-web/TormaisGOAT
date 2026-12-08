@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 import { supabaseAnonKey, supabaseUrl } from "./env";
 
 /**
@@ -8,7 +9,7 @@ import { supabaseAnonKey, supabaseUrl } from "./env";
  * među posjetiteljima; RLS u bazi osigurava da vraća samo javni sadržaj.
  */
 export function createPublicClient() {
-  return createClient(supabaseUrl(), supabaseAnonKey(), {
+  return createClient<Database>(supabaseUrl(), supabaseAnonKey(), {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }

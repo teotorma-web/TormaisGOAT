@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 import { supabaseUrl } from "./env";
 
 /**
@@ -11,7 +12,7 @@ export function createServiceClient() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key)
     throw new Error("Nedostaje SUPABASE_SERVICE_ROLE_KEY (samo server, vidi .env.example).");
-  return createClient(supabaseUrl(), key, {
+  return createClient<Database>(supabaseUrl(), key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
