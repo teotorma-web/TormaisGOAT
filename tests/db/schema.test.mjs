@@ -29,9 +29,8 @@ await db.exec(`
   alter table storage.objects enable row level security;
   grant usage on schema public, auth, storage to anon, authenticated, service_role;
   grant execute on function auth.uid() to anon, authenticated;
-  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  -- Kao na pravom Supabaseu: tablice u public NISU automatski dostupne anon/authenticated
+  -- (prava daje migracija s GRANT-ovima). Funkcije su po Postgres defaultu izvršive (PUBLIC).
   grant all on storage.objects to anon, authenticated;
 `);
 
@@ -75,6 +74,14 @@ const fails = async (fn) => {
     return true;
   }
 };
+// "Zatvoreno" = nema prava na tablicu (greška) ili RLS ne vraća nijedan redak.
+const closed = async (sql) => {
+  try {
+    return (await q(sql)).length === 0;
+  } catch {
+    return true;
+  }
+};
 
 // --- Anonimni posjetitelj -------------------------------------------------
 await as("anon", null, async () => {
@@ -82,8 +89,7 @@ await as("anon", null, async () => {
   ok("anon vidi samo objavljene vijesti (3)", news.length === 3, `${news.length}`);
   ok("anon ne vidi nacrt", !news.some((n) => n.slug === "demo-nacrt-vijesti"));
 
-  const players = await q(`select * from public.players`);
-  ok("anon nema pristup tablici players", players.length === 0, `${players.length}`);
+  ok("anon nema pristup tablici players", await closed(`select * from public.players`));
 
   const pub = await q(
     `select first_name, last_name, is_minor, bio, photo_path from public.public_players order by slug`,
@@ -112,11 +118,10 @@ await as("anon", null, async () => {
     "anon ne može upisati vijest",
     await fails(() => q(`insert into public.news_articles (title, slug) values ('x','x')`)),
   );
-  ok(
-    "anon ne čita pretplatnike",
-    (await q(`select * from public.newsletter_subscribers`)).length === 0,
-  );
-  ok("anon ne čita dnevnik", (await q(`select * from public.audit_log`)).length === 0);
+  ok("anon ne čita pretplatnike", await closed(`select * from public.newsletter_subscribers`));
+  ok("anon ne čita dnevnik", await closed(`select * from public.audit_log`));
+  ok("anon ne čita profile", await closed(`select * from public.profiles`));
+  ok("anon ne čita poruke", await closed(`select * from public.contact_messages`));
 });
 
 // --- Korisnici i uloge ----------------------------------------------------

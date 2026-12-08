@@ -25,12 +25,10 @@ ok(
   news.error?.message ?? `${news.data.length}`,
 );
 
-const players = await db.from("players").select("id");
-ok(
-  "tablica players zatvorena za javnost",
-  !players.error && players.data.length === 0,
-  players.error?.message,
-);
+// "Zatvoreno" = nema prava na tablicu (greška) ili RLS ne vraća nijedan redak.
+const closed = (res) => Boolean(res.error) || res.data.length === 0;
+
+ok("tablica players zatvorena za javnost", closed(await db.from("players").select("id")));
 
 const pub = await db.from("public_players").select("last_name, is_minor, bio");
 const junior = pub.data?.find((p) => p.is_minor);
@@ -41,10 +39,11 @@ ok(
 );
 ok("maloljetnik maskiran", junior?.last_name === "J." && junior?.bio === null);
 
+const team = await db.from("teams").select("id").eq("slug", "seniori").single();
 const rec = await db
   .from("team_records")
-  .select("played, wins, losses, point_diff, teams!inner(slug)")
-  .eq("teams.slug", "seniori");
+  .select("played, wins, losses, point_diff")
+  .eq("team_id", team.data?.id ?? "");
 const r = rec.data?.[0];
 ok(
   "seniori 4-3-1, +7",
@@ -59,8 +58,11 @@ ok(
   next.error?.message ?? next.data?.[0]?.round,
 );
 
-const subs = await db.from("newsletter_subscribers").select("id");
-ok("pretplatnici zatvoreni za javnost", !subs.error && subs.data.length === 0, subs.error?.message);
+ok(
+  "pretplatnici zatvoreni za javnost",
+  closed(await db.from("newsletter_subscribers").select("id")),
+);
+ok("profili zatvoreni za javnost", closed(await db.from("profiles").select("id")));
 
 const write = await db.from("news_articles").insert({ title: "x", slug: "x-anon-test" });
 ok("anon ne može pisati", Boolean(write.error));
