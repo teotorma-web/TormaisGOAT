@@ -15,7 +15,9 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/n
 
   const { data: article } = await supabase
     .from("news_articles")
-    .select("id, title, slug, excerpt, content, team_id, status, published_at, is_demo, updated_at")
+    .select(
+      "id, title, slug, excerpt, content, team_id, status, published_at, is_demo, updated_at, cover_image_path, cover_alt",
+    )
     .eq("id", id)
     .maybeSingle();
   if (!article) notFound();

@@ -10,6 +10,7 @@ import {
   TextArea,
   TextField,
 } from "@/components/admin/form";
+import { ImageField } from "@/components/admin/image-field";
 import type { Option } from "@/lib/admin/options";
 import {
   addStaff,
@@ -29,6 +30,7 @@ export type TeamValues = {
   name?: string;
   slug?: string;
   description?: string | null;
+  cover_image_path?: string | null;
   is_primary?: boolean;
   sort_order?: number;
 };
@@ -92,6 +94,13 @@ export function TeamForm({
             label="Opis"
             defaultValue={values.description ?? ""}
             className="sm:col-span-2"
+          />
+          <ImageField
+            name="cover_image_path"
+            label="Fotografija momčadi"
+            folder="momcadi"
+            current={values.cover_image_path}
+            hint="Zajednička fotografija momčadi (vodoravna). Za mlađe kategorije samo uz privolu svih roditelja."
           />
         </FieldGroup>
         <FormMessage />

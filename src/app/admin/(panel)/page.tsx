@@ -1,5 +1,5 @@
 import { requestTime } from "@/lib/admin/request-time";
-import { CalendarClock, FileText, TriangleAlert } from "lucide-react";
+import { CalendarClock, FileText, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -50,8 +50,11 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
         <Panel>
           {user.role ? (
             <p>
-              Prijavljeni ste kao <strong>{roleLabels[user.role]}</strong>. Upravljanje galerijama i
-              fotografijama bit će dostupno u sljedećoj nadogradnji admina.
+              Prijavljeni ste kao <strong>{roleLabels[user.role]}</strong>. Fotografije dodajete u{" "}
+              <Link href="/admin/galerije" className="font-semibold text-green-700 underline">
+                Galerijama
+              </Link>
+              . Fotografije s maloljetnicima ostaju skrivene dok urednik ne potvrdi privolu.
             </p>
           ) : (
             <p>
@@ -68,7 +71,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
   const nowIso = new Date(now).toISOString();
   const twoHoursAgo = new Date(now - 2 * 3600_000).toISOString();
 
-  const [awaiting, upcoming, drafts] = await Promise.all([
+  const [awaiting, upcoming, drafts, consent] = await Promise.all([
     supabase
       .from("matches")
       .select("id, starts_at, is_home, team:teams(name), opponent:opponents(name)")
@@ -84,6 +87,11 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
       .from("news_articles")
       .select("id", { count: "exact", head: true })
       .eq("status", "draft"),
+    supabase
+      .from("photos")
+      .select("id", { count: "exact", head: true })
+      .eq("contains_minors", true)
+      .eq("consent_confirmed", false),
   ]);
 
   return (
@@ -94,7 +102,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
       />
       {forbidden && <Forbidden />}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat
           label="Čeka upis rezultata"
           value={awaiting.data?.length ?? 0}
@@ -112,6 +120,12 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
           value={drafts.count ?? 0}
           href="/admin/novosti"
           icon={<FileText aria-hidden="true" className="size-5" />}
+        />
+        <Stat
+          label="Fotografija čeka privolu"
+          value={consent.count ?? 0}
+          href="/admin/galerije"
+          icon={<ShieldCheck aria-hidden="true" className="size-5" />}
         />
       </div>
 

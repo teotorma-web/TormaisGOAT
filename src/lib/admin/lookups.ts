@@ -7,7 +7,7 @@
 export type LookupField = {
   name: string;
   label: string;
-  type: "text" | "number" | "checkbox" | "date" | "textarea" | "select" | "url";
+  type: "text" | "number" | "checkbox" | "date" | "textarea" | "select" | "url" | "image";
   required?: boolean;
   max?: number;
   min?: number;
@@ -15,6 +15,9 @@ export type LookupField = {
   /** Za select: fiksne opcije ili popis iz baze. */
   options?: { value: string; label: string }[];
   optionsFrom?: "seasons";
+  /** Za image: mapa u javnom bucketu i traži li se potvrda o maloljetnicima. */
+  folder?: "sponzori" | "povijest";
+  consent?: boolean;
 };
 
 export type LookupConfig = {
@@ -155,7 +158,7 @@ export const lookups = {
     title: "Sponzori",
     singular: "sponzora",
     description:
-      "Upisujte samo stvarne, potvrđene sponzore. Logotipe ćete moći učitati u sljedećoj nadogradnji (fotografije).",
+      "Upisujte samo stvarne, potvrđene sponzore i logotipe koje je sponzor odobrio za korištenje.",
     fields: [
       { name: "name", label: "Naziv", type: "text", required: true, max: 120 },
       {
@@ -175,6 +178,14 @@ export const lookups = {
       { name: "sort_order", label: "Redoslijed", type: "number", min: 0, max: 999 },
       { name: "active", label: "Aktivan (prikazuje se na stranici)", type: "checkbox" },
       { name: "description", label: "Kratki opis", type: "textarea", max: 500 },
+      {
+        name: "logo_path",
+        label: "Logotip",
+        type: "image",
+        folder: "sponzori",
+        consent: false,
+        hint: "PNG s prozirnom pozadinom ili WebP. Smanjuje se na 800 px.",
+      },
     ],
     columns: ["name", "tier", "active"],
     orderBy: "sort_order",
@@ -202,6 +213,14 @@ export const lookups = {
       },
       { name: "sort_order", label: "Redoslijed", type: "number", min: 0, max: 999 },
       { name: "body", label: "Tekst", type: "textarea", max: 5000 },
+      {
+        name: "image_path",
+        label: "Fotografija",
+        type: "image",
+        folder: "povijest",
+        consent: true,
+        hint: "Samo fotografije za koje klub ima pravo objave (npr. iz klupskog arhiva).",
+      },
     ],
     columns: ["title", "year", "status"],
     orderBy: "sort_order",

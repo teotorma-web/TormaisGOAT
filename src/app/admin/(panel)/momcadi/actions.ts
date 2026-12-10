@@ -18,6 +18,7 @@ import {
   zUuid,
   type ActionState,
 } from "@/lib/admin/form";
+import { readImage, removeMedia } from "@/lib/admin/media";
 import { AuthError, EDITORS, requireActionRole } from "@/lib/auth";
 import { tags } from "@/lib/data/client";
 
@@ -50,9 +51,22 @@ const teamSchema = z.object({
 export async function saveTeam(id: string | null, _prev: ActionState, formData: FormData) {
   return guarded(async () => {
     const { supabase } = await requireActionRole(EDITORS);
-    const parsed = teamSchema.safeParse(formObject(formData));
+    const form = formObject(formData);
+    const parsed = teamSchema.safeParse(form);
     if (!parsed.success) return zodFailure(parsed.error);
     const v = parsed.data;
+
+    let currentCover: string | null = null;
+    if (id) {
+      const { data } = await supabase
+        .from("teams")
+        .select("cover_image_path")
+        .eq("id", id)
+        .single();
+      currentCover = data?.cover_image_path ?? null;
+    }
+    const cover = readImage(form, "cover_image_path", "momcadi", currentCover);
+    if (!cover.ok) return failure("Provjerite označena polja.", cover.fieldErrors);
 
     const slug = v.slug || slugify(v.name);
     const slugCheck = zSlug.safeParse(slug);
@@ -80,11 +94,13 @@ export async function saveTeam(id: string | null, _prev: ActionState, formData: 
       description: v.description ?? null,
       is_primary: v.is_primary,
       sort_order: v.sort_order ?? 0,
+      cover_image_path: cover.path,
     };
 
     if (id) {
       const { error } = await supabase.from("teams").update(row).eq("id", id);
       if (error) return dbFailure(error);
+      await removeMedia(supabase, [cover.replaced]);
       refresh();
       updateTag(tags.matches);
       return success("Momčad je spremljena.");
@@ -108,8 +124,14 @@ export async function deleteTeam(id: string, _prev: ActionState): Promise<Action
         "Momčad ima upisane utakmice pa se ne briše (time bi se obrisali i rezultati). Najprije obrišite utakmice.",
       );
     }
+    const { data: team } = await supabase
+      .from("teams")
+      .select("cover_image_path")
+      .eq("id", id)
+      .single();
     const { error } = await supabase.from("teams").delete().eq("id", id);
     if (error) return dbFailure(error);
+    await removeMedia(supabase, [team?.cover_image_path]);
     refresh();
     return success("Obrisano.");
   });

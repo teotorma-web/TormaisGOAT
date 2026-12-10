@@ -10,6 +10,7 @@ import {
   TextArea,
   TextField,
 } from "@/components/admin/form";
+import { ImageField } from "@/components/admin/image-field";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import type { Option } from "@/lib/admin/options";
 import { deleteNews, saveNews } from "./actions";
@@ -22,6 +23,8 @@ export type NewsValues = {
   excerpt?: string | null;
   content?: unknown;
   team_id?: string | null;
+  cover_image_path?: string | null;
+  cover_alt?: string | null;
   status?: string;
   published_at?: string; // datetime-local (zagrebačko vrijeme)
 };
@@ -53,6 +56,22 @@ export function NewsForm({ values, teams }: { values: NewsValues; teams: Option[
               defaultValue={values.excerpt ?? ""}
             />
             <RichTextEditor name="content" label="Tekst članka" initialContent={values.content} />
+            <div className="grid gap-4 border-t border-neutral-100 pt-4 sm:grid-cols-2">
+              <ImageField
+                name="cover_image_path"
+                label="Naslovna fotografija"
+                folder="vijesti"
+                current={values.cover_image_path}
+                hint="Vodoravna fotografija (16:9). Prikazuje se na popisu vijesti i pri dijeljenju."
+              />
+              <TextField
+                name="cover_alt"
+                label="Opis fotografije (alt)"
+                defaultValue={values.cover_alt ?? ""}
+                hint="Što je na fotografiji. Bez imena maloljetnika."
+                className="sm:col-span-2"
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-6">

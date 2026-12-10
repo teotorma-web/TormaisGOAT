@@ -42,7 +42,7 @@ npm run dev                    # http://localhost:3000
 
 ## Faze
 
-0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
+0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
 
 ## Podaci na javnim stranicama
 
@@ -57,10 +57,24 @@ npm run dev                    # http://localhost:3000
 - Prijava e-mailom i lozinkom (Supabase Auth). `src/proxy.ts` osvježava sesiju i šalje
   neprijavljene na `/admin/prijava`; admin stranice imaju `noindex` i `no-store`.
 - Uloge: **administrator** (sve + korisnici i podaci kluba), **urednik** (sav sadržaj),
-  **fotograf** (galerije, faza 5). Svaka Server Action sama provjerava ulogu, a RLS u bazi
+  **fotograf** (galerije). Svaka Server Action sama provjerava ulogu, a RLS u bazi
   je druga linija obrane.
 - Novi korisnik: Supabase → Authentication → Add user (Auto Confirm), zatim mu administrator
   u `/admin/korisnici` dodijeli ulogu. Prvog administratora postavite SQL-om:
   `update profiles set role = 'admin' where id = (select id from auth.users where email = '…');`
 - Igrač s datumom rođenja mlađim od 18 godina automatski se sprema kao maloljetnik.
 - Datumi u formama su po zagrebačkom vremenu (ispravno i kod prijelaza na ljetno vrijeme).
+
+## Fotografije i privole
+
+- Slike se obrađuju u pregledniku prije slanja: smanjenje, uklanjanje EXIF/GPS metapodataka,
+  spremanje kao WebP (Safari: JPEG). Šalju se izravno u Supabase Storage; server prima samo putanju.
+- Bucket `media` je javan; `private` nije. Fotografije galerije označene „maloljetnici” čekaju
+  u `private/pending/` dok urednik ne potvrdi privolu, tek tada prelaze u `media/galerije/`.
+  Povlačenje privole vraća ih u privatni dio.
+- Igrač: panel „Privola i fotografija” (samo urednici). Maloljetnik dobiva fotografiju tek uz
+  privolu „Dana” s datumom i imenom roditelja; povlačenjem privole fotografija se briše.
+  Dokument privole (PDF/slika) čuva se u `private/privole/<igrač>/` i otvara privremenom poveznicom.
+- Naslovne slike vijesti/momčadi, logotipi sponzora i slike povijesti traže potvrdu da za
+  maloljetnike na slici postoji privola (logotipi ne).
+- Brisanjem zapisa brišu se i njegove datoteke. Fotografije ljudi CDN čuva najviše 5 minuta.

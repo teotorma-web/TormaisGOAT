@@ -17,6 +17,8 @@ import {
   zText,
   type ActionState,
 } from "@/lib/admin/form";
+import { readImage, removeMedia } from "@/lib/admin/media";
+import { isConsentDocPath } from "@/lib/admin/media-paths";
 import { AuthError, EDITORS, requireActionRole } from "@/lib/auth";
 import { tags } from "@/lib/data/client";
 
@@ -81,8 +83,22 @@ export async function savePlayer(
     };
 
     if (id) {
-      const { error } = await supabase.from("players").update(row).eq("id", id);
+      const { data: before } = await supabase
+        .from("players")
+        .select("photo_path, photo_consent")
+        .eq("id", id)
+        .single();
+      // Maloljetnik bez dane privole ne smije imati javnu fotografiju.
+      const dropPhoto = isMinor && before?.photo_path && before.photo_consent !== "granted";
+      const { error } = await supabase
+        .from("players")
+        .update(dropPhoto ? { ...row, photo_path: null } : row)
+        .eq("id", id);
       if (error) return dbFailure(error);
+      if (dropPhoto) {
+        await removeMedia(supabase, [before.photo_path]);
+        note += " Fotografija je uklonjena jer nema privole roditelja.";
+      }
       updateTag(tags.players);
       return success(`Igrač je spremljen.${note}`);
     }
@@ -99,12 +115,115 @@ export async function savePlayer(
 export async function deletePlayer(id: string, _prev: ActionState): Promise<ActionState> {
   try {
     const { supabase } = await requireActionRole(EDITORS);
+    const { data: files } = await supabase
+      .from("players")
+      .select("photo_path, consent_document_path")
+      .eq("id", id)
+      .single();
     const { error } = await supabase.from("players").delete().eq("id", id);
     if (error) return dbFailure(error);
+    if (files) {
+      await removeMedia(supabase, [files.photo_path]);
+      if (files.consent_document_path) {
+        await supabase.storage.from("private").remove([files.consent_document_path]);
+      }
+    }
     updateTag(tags.players);
   } catch (e) {
     if (e instanceof AuthError) return failure(e.message);
     throw e;
   }
   redirect("/admin/igraci?obrisano=1");
+}
+
+/* ------------------------------------------------ privola i fotografija */
+
+const consentSchema = z.object({
+  photo_consent: z.enum(["none", "pending", "granted", "revoked"], {
+    error: "Odaberite stanje privole.",
+  }),
+  consent_given_by: zOptionalText(160),
+  consent_date: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.iso.date("Neispravan datum.").optional(),
+  ),
+  consent_scope: zOptionalText(500),
+  consent_document_path: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() !== "" ? v.trim() : null),
+    z.string().nullable(),
+  ),
+});
+
+export async function savePlayerConsent(
+  playerId: string,
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  try {
+    const { supabase } = await requireActionRole(EDITORS);
+    const form = formObject(formData);
+    const parsed = consentSchema.safeParse(form);
+    if (!parsed.success) return zodFailure(parsed.error);
+    const v = parsed.data;
+
+    const { data: player } = await supabase
+      .from("players")
+      .select("is_minor, photo_path, consent_document_path")
+      .eq("id", playerId)
+      .single();
+    if (!player) return failure("Igrač nije pronađen.");
+
+    const errors: Record<string, string> = {};
+    if (v.photo_consent === "granted") {
+      if (!v.consent_date) errors.consent_date = "Upišite datum privole.";
+      if (player.is_minor && !v.consent_given_by) {
+        errors.consent_given_by = "Upišite tko je dao privolu (roditelj ili skrbnik).";
+      }
+    }
+    const doc = v.consent_document_path;
+    if (doc && doc !== player.consent_document_path && !isConsentDocPath(playerId, doc)) {
+      errors.consent_document_path = "Neispravan dokument. Učitajte ga ponovno.";
+    }
+
+    const photoAllowed = !player.is_minor || v.photo_consent === "granted";
+    const image = readImage(form, "photo_path", "igraci", player.photo_path, {
+      requireConsent: false,
+    });
+    if (!image.ok) Object.assign(errors, image.fieldErrors);
+    else if (image.path && image.path !== player.photo_path && !photoAllowed) {
+      errors.photo_path = "Fotografija maloljetnika može se dodati tek uz danu privolu.";
+    }
+    if (Object.keys(errors).length) return failure("Provjerite označena polja.", errors);
+    if (!image.ok) return failure("Provjerite označena polja.");
+
+    // Bez privole (ili povučena privola) fotografija maloljetnika se briše.
+    const photoPath = photoAllowed ? image.path : null;
+    const { error } = await supabase
+      .from("players")
+      .update({
+        photo_consent: v.photo_consent,
+        consent_given_by: v.consent_given_by ?? null,
+        consent_date: v.consent_date ?? null,
+        consent_scope: v.consent_scope ?? null,
+        consent_document_path: doc,
+        photo_path: photoPath,
+      })
+      .eq("id", playerId);
+    if (error) return dbFailure(error);
+
+    const oldPhoto = player.photo_path !== photoPath ? player.photo_path : null;
+    await removeMedia(supabase, [oldPhoto]);
+    if (player.consent_document_path && player.consent_document_path !== doc) {
+      await supabase.storage.from("private").remove([player.consent_document_path]);
+    }
+    updateTag(tags.players);
+    return success(
+      oldPhoto && !photoPath
+        ? "Spremljeno. Fotografija je uklonjena jer više nema privole."
+        : "Privola i fotografija su spremljeni.",
+    );
+  } catch (e) {
+    if (e instanceof AuthError) return failure(e.message);
+    throw e;
+  }
 }

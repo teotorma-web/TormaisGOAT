@@ -11,6 +11,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type ComponentProps,
   type ReactNode,
 } from "react";
@@ -19,8 +20,8 @@ import { cn } from "@/lib/utils/cn";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
-const StateContext = createContext<ActionState>(initialState);
-const PendingContext = createContext(false);
+export const StateContext = createContext<ActionState>(initialState);
+export const PendingContext = createContext(false);
 
 /**
  * Forma vezana uz Server Action. Šalje podatke ručno (ne prazni polja nakon
@@ -52,11 +53,14 @@ export function ActionForm({
   const ref = useRef<HTMLFormElement>(null);
   const router = useRouter();
 
+  // Nakon uspješnog dodavanja polja se iscrtaju ispočetka (i ona sa stanjem,
+  // npr. učitana slika), a poruka o uspjehu ostaje.
+  const [resetAt, setResetAt] = useState<number | undefined>();
+  if (resetOnSuccess && state.ok && state.at !== resetAt) setResetAt(state.at);
+
   useEffect(() => {
-    if (!state.ok) return;
-    if (state.redirectTo) router.push(state.redirectTo);
-    else if (resetOnSuccess) ref.current?.reset();
-  }, [state, resetOnSuccess, router]);
+    if (state.ok && state.redirectTo) router.push(state.redirectTo);
+  }, [state, router]);
 
   return (
     <StateContext value={state}>
@@ -74,7 +78,7 @@ export function ActionForm({
             startTransition(() => formAction(data));
           }}
         >
-          <Fragment key={version}>{children}</Fragment>
+          <Fragment key={`${version ?? ""}:${resetAt ?? ""}`}>{children}</Fragment>
         </form>
       </PendingContext>
     </StateContext>

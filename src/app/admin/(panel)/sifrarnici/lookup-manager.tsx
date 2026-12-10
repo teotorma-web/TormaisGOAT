@@ -10,6 +10,7 @@ import {
   TextArea,
   TextField,
 } from "@/components/admin/form";
+import { ImageField } from "@/components/admin/image-field";
 import { columnLabels, lookups, type LookupField, type LookupKind } from "@/lib/admin/lookups";
 import type { Option } from "@/lib/admin/options";
 import { deleteLookup, saveLookup } from "./actions";
@@ -24,6 +25,18 @@ function Field({ f, value, seasons }: { f: LookupField; value: unknown; seasons:
     case "textarea":
       return (
         <TextArea {...common} defaultValue={(value as string) ?? ""} className="sm:col-span-2" />
+      );
+    case "image":
+      return (
+        <ImageField
+          name={f.name}
+          label={f.label}
+          hint={f.hint}
+          folder={f.folder ?? "povijest"}
+          current={(value as string | null) ?? null}
+          maxSize={f.folder === "sponzori" ? 800 : 2000}
+          requireConsent={f.consent ?? true}
+        />
       );
     case "select":
       return (

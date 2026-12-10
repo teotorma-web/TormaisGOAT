@@ -22,6 +22,7 @@ export const adminNav: { group: string; items: AdminNavItem[] }[] = [
     group: "Sadržaj",
     items: [
       { href: "/admin/novosti", label: "Novosti", roles: E },
+      { href: "/admin/galerije", label: "Galerije", roles: ["admin", "urednik", "fotograf"] },
       { href: "/admin/sponzori", label: "Sponzori", roles: E },
       { href: "/admin/povijest", label: "Povijest kluba", roles: E },
     ],

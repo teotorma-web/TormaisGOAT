@@ -16,6 +16,7 @@ import {
   zText,
   type ActionState,
 } from "@/lib/admin/form";
+import { readImage, removeMedia } from "@/lib/admin/media";
 import { zagrebInputToIso } from "@/lib/admin/zagreb-time";
 import { AuthError, EDITORS, requireActionRole } from "@/lib/auth";
 import { tags } from "@/lib/data/client";
@@ -45,6 +46,7 @@ const newsSchema = z.object({
   excerpt: zOptionalText(400),
   content: contentSchema,
   team_id: zOptionalUuid,
+  cover_alt: zOptionalText(250),
   status: z.enum(["draft", "published", "archived"], { error: "Odaberite status." }),
   published_at: z.string().optional(),
 });
@@ -56,9 +58,27 @@ export async function saveNews(
 ): Promise<ActionState> {
   try {
     const { supabase } = await requireActionRole(EDITORS);
-    const parsed = newsSchema.safeParse(formObject(formData));
+    const form = formObject(formData);
+    const parsed = newsSchema.safeParse(form);
     if (!parsed.success) return zodFailure(parsed.error);
     const v = parsed.data;
+
+    let currentCover: string | null = null;
+    if (id) {
+      const { data } = await supabase
+        .from("news_articles")
+        .select("cover_image_path")
+        .eq("id", id)
+        .single();
+      currentCover = data?.cover_image_path ?? null;
+    }
+    const cover = readImage(form, "cover_image_path", "vijesti", currentCover);
+    if (!cover.ok) return failure("Provjerite označena polja.", cover.fieldErrors);
+    if (cover.path && !v.cover_alt) {
+      return failure("Provjerite označena polja.", {
+        cover_alt: "Opišite fotografiju (za slabovidne i tražilice).",
+      });
+    }
 
     const slug = v.slug || slugify(v.title);
     const slugCheck = zSlug.safeParse(slug);
@@ -83,11 +103,14 @@ export async function saveNews(
       team_id: v.team_id ?? null,
       status: v.status,
       published_at: publishedAt,
+      cover_image_path: cover.path,
+      cover_alt: cover.path ? (v.cover_alt ?? null) : null,
     };
 
     if (id) {
       const { error } = await supabase.from("news_articles").update(row).eq("id", id);
       if (error) return dbFailure(error);
+      await removeMedia(supabase, [cover.replaced]);
       updateTag(tags.news);
       return success(
         v.status === "published" ? "Vijest je spremljena i objavljena." : "Vijest je spremljena.",
@@ -107,8 +130,14 @@ export async function saveNews(
 export async function deleteNews(id: string, _prev: ActionState): Promise<ActionState> {
   try {
     const { supabase } = await requireActionRole(EDITORS);
+    const { data } = await supabase
+      .from("news_articles")
+      .select("cover_image_path")
+      .eq("id", id)
+      .single();
     const { error } = await supabase.from("news_articles").delete().eq("id", id);
     if (error) return dbFailure(error);
+    await removeMedia(supabase, [data?.cover_image_path]);
     updateTag(tags.news);
   } catch (e) {
     if (e instanceof AuthError) return failure(e.message);
