@@ -12,12 +12,16 @@
     "format:check": "prettier --check .",
     "test:db": "node tests/db/schema.test.mjs",
     "db:types": "npx --yes supabase@3.5.0 gen types --remote --schema public > src/types/database.ts",
-    "db:check": "node --env-file=.env.local scripts/check-db.mjs"
+    "db:check": "node --env-file=.env.local scripts/check-db.mjs",
+    "test:unit": "node --test tests/unit/"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "gsap": "^3.15.1",

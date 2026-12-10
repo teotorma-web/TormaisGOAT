@@ -19,6 +19,8 @@ npm run dev                    # http://localhost:3000
 | `npm run lint`      | ESLint                     |
 | `npm run typecheck` | provjera TypeScript tipova |
 | `npm run format`    | Prettier formatiranje      |
+| `npm run test:unit` | unit testovi (Node test)   |
+| `npm run test:db`   | testovi baze i RLS-a       |
 
 ## Pravila sadržaja
 
@@ -40,7 +42,7 @@ npm run dev                    # http://localhost:3000
 
 ## Faze
 
-0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin · 5. Fotografije i privole · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
+0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
 
 ## Podaci na javnim stranicama
 
@@ -49,3 +51,16 @@ npm run dev                    # http://localhost:3000
 - Javne stranice čitaju bazu isključivo anonimnim ključem; RLS određuje što je javno.
 - Igrači se čitaju samo iz maskiranih view-ova (`public_players`, `public_roster`):
   maloljetnici imaju samo inicijal prezimena, bez biografije i zasebnog profila.
+
+## Admin (`/admin`)
+
+- Prijava e-mailom i lozinkom (Supabase Auth). `src/proxy.ts` osvježava sesiju i šalje
+  neprijavljene na `/admin/prijava`; admin stranice imaju `noindex` i `no-store`.
+- Uloge: **administrator** (sve + korisnici i podaci kluba), **urednik** (sav sadržaj),
+  **fotograf** (galerije, faza 5). Svaka Server Action sama provjerava ulogu, a RLS u bazi
+  je druga linija obrane.
+- Novi korisnik: Supabase → Authentication → Add user (Auto Confirm), zatim mu administrator
+  u `/admin/korisnici` dodijeli ulogu. Prvog administratora postavite SQL-om:
+  `update profiles set role = 'admin' where id = (select id from auth.users where email = '…');`
+- Igrač s datumom rođenja mlađim od 18 godina automatski se sprema kao maloljetnik.
+- Datumi u formama su po zagrebačkom vremenu (ispravno i kod prijelaza na ljetno vrijeme).
