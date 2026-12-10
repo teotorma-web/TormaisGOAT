@@ -1,5 +1,5 @@
 import { requestTime } from "@/lib/admin/request-time";
-import { CalendarClock, FileText, ShieldCheck, TriangleAlert } from "lucide-react";
+import { CalendarClock, FileText, Inbox, ShieldCheck, TriangleAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
   const nowIso = new Date(now).toISOString();
   const twoHoursAgo = new Date(now - 2 * 3600_000).toISOString();
 
-  const [awaiting, upcoming, drafts, consent] = await Promise.all([
+  const [awaiting, upcoming, drafts, consent, inbox] = await Promise.all([
     supabase
       .from("matches")
       .select("id, starts_at, is_home, team:teams(name), opponent:opponents(name)")
@@ -92,6 +92,10 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
       .select("id", { count: "exact", head: true })
       .eq("contains_minors", true)
       .eq("consent_confirmed", false),
+    supabase
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("handled", false),
   ]);
 
   return (
@@ -102,7 +106,7 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
       />
       {forbidden && <Forbidden />}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <Stat
           label="Čeka upis rezultata"
           value={awaiting.data?.length ?? 0}
@@ -126,6 +130,12 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
           value={consent.count ?? 0}
           href="/admin/galerije"
           icon={<ShieldCheck aria-hidden="true" className="size-5" />}
+        />
+        <Stat
+          label="Neriješenih poruka"
+          value={inbox.count ?? 0}
+          href="/admin/poruke"
+          icon={<Inbox aria-hidden="true" className="size-5" />}
         />
       </div>
 

@@ -1,6 +1,7 @@
 import { Building2, Mail, MapPin, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ContactForm } from "@/components/forms/contact-form";
 import { PageHero } from "@/components/sections/page-hero";
 import { Container } from "@/components/ui/container";
 import { getSiteSettings } from "@/lib/data/content";
@@ -91,9 +92,9 @@ export default async function Page() {
           <div className="rounded-2xl bg-green-950 p-8 text-white sm:p-10">
             <h2 className="font-display text-4xl font-extrabold uppercase">Pošaljite poruku</h2>
             <p className="mt-4 text-green-100">
-              Obrazac za slanje poruka bit će dostupan uskoro. Poruke će stizati izravno
-              djelatnicima kluba, a podatke ćemo koristiti samo za odgovor na vaš upit.
+              Poruka stiže djelatnicima kluba. Podatke koristimo samo za odgovor na vaš upit.
             </p>
+            <ContactForm />
           </div>
         </Container>
       </section>

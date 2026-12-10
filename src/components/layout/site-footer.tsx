@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { NewsletterForm } from "@/components/forms/newsletter-form";
 import { Container } from "@/components/ui/container";
 import { footerNav } from "@/lib/navigation";
 import { site } from "@/lib/site";
@@ -46,32 +46,12 @@ export function SiteFooter() {
           ))}
         </nav>
 
-        {/* Newsletter: prijava se uključuje u fazi 6 (Resend, double opt-in). */}
         <div className="lg:col-span-3">
           <h2 className="font-display text-sm font-bold tracking-[0.2em] text-white/60 uppercase">
             Newsletter
           </h2>
           <p className="mt-4 text-green-100">Vijesti i rasporedi utakmica na vaš e-mail.</p>
-          <form className="mt-4 flex flex-col gap-3" aria-describedby="newsletter-napomena">
-            <label htmlFor="newsletter-email" className="sr-only">
-              E-mail adresa
-            </label>
-            <input
-              id="newsletter-email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              placeholder="vas@email.hr"
-              disabled
-              className="h-12 rounded-full border border-white/20 bg-white/5 px-5 text-white placeholder:text-white/50 disabled:cursor-not-allowed"
-            />
-            <Button type="submit" disabled>
-              Prijavi se
-            </Button>
-            <p id="newsletter-napomena" className="text-sm text-white/60">
-              Prijava na newsletter uskoro.
-            </p>
-          </form>
+          <NewsletterForm />
         </div>
       </Container>
 

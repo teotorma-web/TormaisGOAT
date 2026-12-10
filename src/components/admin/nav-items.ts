@@ -28,6 +28,13 @@ export const adminNav: { group: string; items: AdminNavItem[] }[] = [
     ],
   },
   {
+    group: "Komunikacija",
+    items: [
+      { href: "/admin/poruke", label: "Poruke", roles: E },
+      { href: "/admin/newsletter", label: "Newsletter", roles: E },
+    ],
+  },
+  {
     group: "Postavke",
     items: [
       { href: "/admin/sifrarnici", label: "Šifrarnici", roles: E },

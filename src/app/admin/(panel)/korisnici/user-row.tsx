@@ -13,7 +13,7 @@ const roles = [
   { value: "", label: "Bez pristupa" },
   { value: "admin", label: "Administrator – sve, uključujući korisnike" },
   { value: "urednik", label: "Urednik – sav sadržaj" },
-  { value: "fotograf", label: "Fotograf – galerije (faza 5)" },
+  { value: "fotograf", label: "Fotograf – galerije" },
 ];
 
 export function UserRow({

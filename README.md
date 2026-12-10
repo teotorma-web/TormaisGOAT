@@ -42,7 +42,7 @@ npm run dev                    # http://localhost:3000
 
 ## Faze
 
-0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
+0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt ✅ · 7. Animacije · 8. Kvaliteta · 9. Produkcija
 
 ## Podaci na javnim stranicama
 
@@ -78,3 +78,21 @@ npm run dev                    # http://localhost:3000
 - Naslovne slike vijesti/momčadi, logotipi sponzora i slike povijesti traže potvrdu da za
   maloljetnike na slici postoji privola (logotipi ne).
 - Brisanjem zapisa brišu se i njegove datoteke. Fotografije ljudi CDN čuva najviše 5 minuta.
+
+## Newsletter i kontakt
+
+- **Newsletter** (podnožje): dvostruka potvrda. Prijava šalje e-poruku s poveznicom
+  `/newsletter/potvrda`; potvrda i odjava traže klik na gumb (programi za e-poštu sami
+  otvaraju poveznice). Odjava jednim klikom: `POST /api/newsletter/odjava?token=…`
+  (zaglavlje List-Unsubscribe-Post). Odgovor je uvijek isti, pa se ne može saznati tko je prijavljen.
+- **Kontakt** (`/kontakt`): poruke se spremaju u bazu i vide u `/admin/poruke`; ako je
+  postavljen `CONTACT_INBOX`, klub dobije i e-poruku (odgovor ide izravno pošiljatelju).
+- Zaštita od spama bez kolačića: skriveno polje, najkraće vrijeme ispunjavanja i ograničenje
+  učestalosti (po adresi i ukupno). Posjetitelj ne može sam upisivati u te tablice – upisuje
+  samo server (service ključ) nakon provjera.
+- `/admin/newsletter`: pregled, izvoz potvrđenih (CSV), brisanje adrese i čišćenje
+  nepotvrđenih (administrator).
+- **E-pošta (Resend):** `RESEND_API_KEY`, `EMAIL_FROM` (adresa na domeni potvrđenoj u
+  Resendu), `CONTACT_INBOX`, a `NEXT_PUBLIC_SITE_URL` mora biti prava adresa stranice
+  (poveznice u e-porukama). Bez ključa se u razvoju e-poruka ispiše u konzolu servera, a u
+  produkciji se prijava na newsletter odbije s porukom.

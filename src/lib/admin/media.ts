@@ -46,13 +46,11 @@ export async function publishPendingPhoto(supabase: Client, path: string) {
   const { data: file, error: dlError } = await supabase.storage.from("private").download(path);
   if (dlError || !file) return { error: "Fotografija na čekanju nije pronađena." };
 
-  const { error: upError } = await supabase.storage
-    .from("media")
-    .upload(target, file, {
-      contentType: file.type || "image/webp",
-      upsert: true,
-      cacheControl: "300",
-    });
+  const { error: upError } = await supabase.storage.from("media").upload(target, file, {
+    contentType: file.type || "image/webp",
+    upsert: true,
+    cacheControl: "300",
+  });
   if (upError) {
     console.error("[media] premještanje:", upError.message);
     return { error: "Premještanje fotografije nije uspjelo." };

@@ -122,6 +122,20 @@ await as("anon", null, async () => {
   ok("anon ne čita dnevnik", await closed(`select * from public.audit_log`));
   ok("anon ne čita profile", await closed(`select * from public.profiles`));
   ok("anon ne čita poruke", await closed(`select * from public.contact_messages`));
+  ok(
+    "anon ne upisuje pretplatnika (samo server, uz dvostruku potvrdu)",
+    await fails(() =>
+      q(`insert into public.newsletter_subscribers (email) values ('x@example.test')`),
+    ),
+  );
+  ok(
+    "anon ne upisuje poruku izravno (samo server, uz zaštitu od spama)",
+    await fails(() =>
+      q(
+        `insert into public.contact_messages (name, email, message) values ('x','x@example.test','x')`,
+      ),
+    ),
+  );
 });
 
 // --- Korisnici i uloge ----------------------------------------------------
