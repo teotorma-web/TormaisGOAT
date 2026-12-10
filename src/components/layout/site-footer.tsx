@@ -19,7 +19,7 @@ export function SiteFooter() {
           <p className="mt-5 max-w-xs text-green-100">
             Službena stranica Košarkaškog kluba Koprivnica.
           </p>
-          <p className="mt-2 font-display text-sm font-semibold tracking-[0.3em] text-yellow-400 uppercase">
+          <p className="mt-2 font-display text-sm font-bold tracking-[0.3em] text-yellow-400 uppercase">
             Od {site.foundedYear}.
           </p>
         </div>

@@ -23,10 +23,7 @@ export function PageHero({ eyebrow, title, description, children }: Props) {
             {eyebrow}
           </p>
         )}
-        <h1
-          style={{ "--enter-delay": "80ms" } as CSSProperties}
-          className="enter max-w-4xl font-display text-5xl leading-[0.9] font-extrabold text-balance uppercase sm:text-7xl lg:text-8xl"
-        >
+        <h1 className="enter-rise max-w-4xl font-display text-5xl leading-[0.9] font-extrabold text-balance uppercase sm:text-7xl lg:text-8xl">
           {title}
         </h1>
         {description && (

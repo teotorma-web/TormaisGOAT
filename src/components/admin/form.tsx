@@ -148,7 +148,7 @@ export function SubmitButton({
 /* ------------------------------------------------------------------ polja */
 
 const control =
-  "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 shadow-xs transition-colors placeholder:text-neutral-400 hover:border-neutral-400 aria-invalid:border-orange-700";
+  "w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 shadow-xs transition-colors placeholder:text-neutral-500 hover:border-neutral-400 aria-invalid:border-orange-700";
 
 type FieldProps = {
   name: string;

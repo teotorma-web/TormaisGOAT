@@ -46,19 +46,16 @@ function Hero() {
             width={180}
             height={206}
             priority
-            className="enter"
+            className="enter-rise"
             style={{ "--enter-y": "12px" } as CSSProperties}
           />
           <p
             style={{ "--enter-delay": "120ms" } as CSSProperties}
-            className="enter font-display text-lg font-semibold tracking-[0.3em] text-yellow-400 uppercase"
+            className="enter font-display text-lg font-bold tracking-[0.3em] text-yellow-400 uppercase"
           >
             Od {site.foundedYear}.
           </p>
-          <h1
-            style={{ "--enter-delay": "200ms" } as CSSProperties}
-            className="enter font-display text-6xl leading-none font-extrabold uppercase sm:text-8xl lg:text-9xl"
-          >
+          <h1 className="enter-rise font-display text-6xl leading-none font-extrabold uppercase sm:text-8xl lg:text-9xl">
             {site.name}
           </h1>
           <p
@@ -185,9 +182,28 @@ async function SponsorsSection() {
   );
 }
 
+/** Strukturirani podaci za tražilice: samo provjerene činjenice (naziv, grb, godina s grba). */
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SportsOrganization",
+  name: site.name,
+  alternateName: "Košarkaški klub Koprivnica",
+  sport: "Basketball",
+  url: site.url,
+  logo: `${site.url}/brand/kk-koprivnica-logo.png`,
+  foundingDate: String(site.foundedYear),
+  address: { "@type": "PostalAddress", addressLocality: "Koprivnica", addressCountry: "HR" },
+};
+
 export default function Home() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <Hero />
       <NextMatch />
       <SeasonSection />

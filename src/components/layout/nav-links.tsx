@@ -17,7 +17,7 @@ function NavList({ pathname }: { pathname: string | null }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative block px-3 py-2 font-display text-base font-semibold tracking-wider uppercase transition-colors",
+                "relative block px-3 py-2 font-display text-base font-bold tracking-wider uppercase transition-colors",
                 "after:absolute after:inset-x-3 after:bottom-0.5 after:h-0.5 after:origin-left after:bg-orange-500 after:transition-transform after:duration-300",
                 active
                   ? "text-white after:scale-x-100"

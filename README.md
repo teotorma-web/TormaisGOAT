@@ -42,7 +42,7 @@ npm run dev                    # http://localhost:3000
 
 ## Faze
 
-0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt ✅ · 7. Animacije ✅ · 8. Kvaliteta · 9. Produkcija
+0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt ✅ · 7. Animacije ✅ · 8. Kvaliteta ✅ · 9. Produkcija
 
 ## Podaci na javnim stranicama
 
@@ -107,3 +107,16 @@ npm run dev                    # http://localhost:3000
 - Prijelazi stranica: React `<ViewTransition>` u `(public)/template.tsx`; naslovna slika vijesti
   "preleti" s kartice na članak. Preglednici bez podrške jednostavno ne animiraju.
 - Uz postavku sustava „smanji kretanje” nema nijedne animacije ni glatkog skrolanja.
+
+## Kvaliteta (faza 8)
+
+- **Pristupačnost:** sve javne i admin stranice provjerene alatom axe (WCAG 2.2 AA) – bez
+  nalaza. `orange-700` je zatamnjen na #a85205 da sitan tekst ima 4,5:1 i na sivoj podlozi.
+- **SEO:** `sitemap.xml` (bez maloljetnika, admina i newslettera), `robots.txt`, Open Graph
+  slika i ikone generirani kodom (`opengraph-image.tsx`, `apple-icon.tsx`), `manifest`,
+  strukturirani podaci (SportsOrganization na početnoj, NewsArticle na vijestima).
+- **Brzina:** unaprijed se učitavaju samo naslovni fontovi; najveći element na ekranu animira
+  se samo pomakom (vidljiv od prvog iscrtavanja). Lighthouse lokalno: pristupačnost, najbolje
+  prakse i SEO 100.
+- **Sigurnosna zaglavlja** (`next.config.ts`): zabrana umetanja u tuđi okvir, nosniff,
+  Referrer-Policy, Permissions-Policy.

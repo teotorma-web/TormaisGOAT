@@ -26,7 +26,7 @@
   --color-orange-300: #f7b46e;
   --color-orange-500: #f18519;
   --color-orange-600: #d9730f;
-  --color-orange-700: #b85a06;
+  --color-orange-700: #a85205; /* 4,5:1 i na neutral-50/100 i orange-100 */
 
   --color-yellow-400: #efe508;
 
@@ -149,6 +149,14 @@ a.stretched::after {
   }
 }
 
+/* Samo pomak, bez prozirnosti: za najveći element na ekranu (LCP), koji mora
+   biti vidljiv od prvog iscrtavanja da ne uspori mjerenje brzine stranice. */
+@keyframes rise {
+  from {
+    transform: translateY(var(--enter-y, 24px));
+  }
+}
+
 @keyframes draw-line {
   from {
     stroke-dashoffset: 1;
@@ -175,6 +183,9 @@ a.stretched::after {
   .enter {
     animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--enter-delay, 0ms);
+  }
+  .enter-rise {
+    animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
 
   /* Linije terena se "iscrtaju" (svaki oblik ima pathLength="1"). */

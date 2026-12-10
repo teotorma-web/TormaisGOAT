@@ -119,7 +119,7 @@ export function LookupManager({
                     <span className="min-w-40 font-semibold">{title}</span>
                     {cfg.columns.slice(1).map((c) => (
                       <span key={c} className="text-sm text-neutral-600">
-                        <span className="text-neutral-400">{columnLabels[c] ?? c}:</span>{" "}
+                        <span className="text-neutral-600">{columnLabels[c] ?? c}:</span>{" "}
                         {display(row[c])}
                       </span>
                     ))}

@@ -26,6 +26,7 @@ export default async function Page() {
         <Container>
           {first ? (
             <>
+              <h2 className="sr-only">Sve objavljene vijesti</h2>
               <NewsCard item={first} featured />
               {rest.length > 0 && (
                 <Reveal stagger={0.06} className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
