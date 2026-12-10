@@ -32,7 +32,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/novosti">
     .order("updated_at", { ascending: false })
     .limit(200);
 
-  const now = requestTime();
+  const now = await requestTime();
 
   return (
     <>

@@ -16,6 +16,7 @@ import { deleteNews, saveNews } from "./actions";
 
 export type NewsValues = {
   id?: string;
+  updated_at?: string;
   title?: string;
   slug?: string;
   excerpt?: string | null;
@@ -36,7 +37,11 @@ export function NewsForm({ values, teams }: { values: NewsValues; teams: Option[
 
   return (
     <div className="flex flex-col gap-6">
-      <ActionForm action={saveNews.bind(null, values.id ?? null)} className="flex flex-col gap-6">
+      <ActionForm
+        action={saveNews.bind(null, values.id ?? null)}
+        version={values.updated_at}
+        className="flex flex-col gap-6"
+      >
         <div className="grid gap-6 xl:grid-cols-[1fr_20rem]">
           <div className="flex flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6">
             <TextField name="title" label="Naslov" required defaultValue={values.title ?? ""} />

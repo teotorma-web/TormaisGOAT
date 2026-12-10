@@ -23,6 +23,7 @@ import {
 
 export type TeamValues = {
   id?: string;
+  updated_at?: string;
   season_id?: string;
   category_id?: string;
   name?: string;
@@ -43,7 +44,11 @@ export function TeamForm({
 }) {
   return (
     <div className="flex flex-col gap-6">
-      <ActionForm action={saveTeam.bind(null, values.id ?? null)} className="flex flex-col gap-6">
+      <ActionForm
+        action={saveTeam.bind(null, values.id ?? null)}
+        version={values.updated_at}
+        className="flex flex-col gap-6"
+      >
         <FieldGroup legend="Momčad">
           <TextField name="name" label="Naziv" required defaultValue={values.name ?? ""} />
           <SelectField

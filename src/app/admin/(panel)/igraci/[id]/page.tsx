@@ -14,7 +14,7 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/i
   const { data: player } = await supabase
     .from("players")
     .select(
-      "id, first_name, last_name, slug, position, height_cm, birth_date, is_minor, public_profile, bio, is_demo",
+      "id, first_name, last_name, slug, position, height_cm, birth_date, is_minor, public_profile, bio, is_demo, updated_at",
     )
     .eq("id", id)
     .maybeSingle();

@@ -4,6 +4,7 @@ import { CheckCircle2, Loader2, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   createContext,
+  Fragment,
   startTransition,
   use,
   useActionState,
@@ -31,12 +32,19 @@ export function ActionForm({
   children,
   className,
   resetOnSuccess = false,
+  version,
   confirm,
 }: {
   action: Action;
   children: ReactNode;
   className?: string;
   resetOnSuccess?: boolean;
+  /**
+   * Mijenja se kad se zapis u bazi promijeni (npr. updated_at). Polja se tada
+   * ponovno iscrtaju sa stvarnim vrijednostima (server je možda nešto ispravio),
+   * a poruka o spremanju ostaje.
+   */
+  version?: string;
   /** Ako je zadano, traži potvrdu prije slanja (npr. brisanje). */
   confirm?: string;
 }) {
@@ -66,7 +74,7 @@ export function ActionForm({
             startTransition(() => formAction(data));
           }}
         >
-          {children}
+          <Fragment key={version}>{children}</Fragment>
         </form>
       </PendingContext>
     </StateContext>

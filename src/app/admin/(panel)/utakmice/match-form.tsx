@@ -16,6 +16,7 @@ import { deleteMatch, saveMatch } from "./actions";
 
 export type MatchValues = {
   id?: string;
+  updated_at?: string;
   team_id?: string;
   opponent_id?: string;
   venue_id?: string | null;
@@ -56,7 +57,11 @@ export function MatchForm({
 
   return (
     <div className="flex flex-col gap-6">
-      <ActionForm action={saveMatch.bind(null, values.id ?? null)} className="flex flex-col gap-6">
+      <ActionForm
+        action={saveMatch.bind(null, values.id ?? null)}
+        version={values.updated_at}
+        className="flex flex-col gap-6"
+      >
         <FieldGroup legend="Utakmica">
           <SelectField
             name="team_id"

@@ -64,8 +64,9 @@ export default async function Page({ searchParams }: PageProps<"/admin">) {
     );
   }
 
-  const nowIso = new Date().toISOString();
-  const twoHoursAgo = new Date(requestTime() - 2 * 3600_000).toISOString();
+  const now = await requestTime();
+  const nowIso = new Date(now).toISOString();
+  const twoHoursAgo = new Date(now - 2 * 3600_000).toISOString();
 
   const [awaiting, upcoming, drafts] = await Promise.all([
     supabase

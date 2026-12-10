@@ -1,10 +1,12 @@
 import "server-only";
+import { io } from "next/cache";
 
 /**
  * Trenutak obrade zahtjeva. Admin stranice su dinamične (rade se pri svakom
- * zahtjevu, nikad iz keša), pa je "sada" ovdje ispravna vrijednost za upite
- * poput "utakmice bez rezultata" ili "zakazane vijesti".
+ * zahtjevu, nikad iz keša); io() govori Next.js-u da vrijeme ne ide u
+ * statičku ljusku stranice, nego se čita tek pri zahtjevu.
  */
-export function requestTime() {
+export async function requestTime() {
+  await io();
   return Date.now();
 }

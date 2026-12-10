@@ -13,6 +13,7 @@ import { deletePlayer, savePlayer } from "./actions";
 
 export type PlayerValues = {
   id?: string;
+  updated_at?: string;
   first_name?: string;
   last_name?: string;
   slug?: string;
@@ -27,7 +28,11 @@ export type PlayerValues = {
 export function PlayerForm({ values }: { values: PlayerValues }) {
   return (
     <div className="flex flex-col gap-6">
-      <ActionForm action={savePlayer.bind(null, values.id ?? null)} className="flex flex-col gap-6">
+      <ActionForm
+        action={savePlayer.bind(null, values.id ?? null)}
+        version={values.updated_at}
+        className="flex flex-col gap-6"
+      >
         <FieldGroup legend="Osnovni podaci">
           <TextField
             name="first_name"

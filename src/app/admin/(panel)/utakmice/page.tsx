@@ -39,7 +39,7 @@ export default async function Page({ searchParams }: PageProps<"/admin/utakmice"
         .order("starts_at", { ascending: false })
     : { data: [] };
 
-  const twoHoursAgo = requestTime() - 2 * 3600_000;
+  const twoHoursAgo = (await requestTime()) - 2 * 3600_000;
 
   return (
     <>

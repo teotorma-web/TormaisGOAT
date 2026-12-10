@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -29,6 +30,9 @@ export type Staff = {
  * jedan upit po zahtjevu. Vraća null ako korisnik nije prijavljen.
  */
 export const getCurrentUser = cache(async (): Promise<Staff | null> => {
+  // Supabase klijent i getClaims() čitaju trenutno vrijeme (istek tokena),
+  // pa to mora biti izvan statičke ljuske – tek pri zahtjevu.
+  await io();
   const supabase = await createSessionClient();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
