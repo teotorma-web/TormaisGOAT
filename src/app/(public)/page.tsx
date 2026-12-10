@@ -1,14 +1,38 @@
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { MatchCard } from "@/components/matches/match-card";
+import { NextMatch } from "@/components/matches/next-match";
 import { Reveal } from "@/components/motion/reveal";
+import { NewsCard } from "@/components/news/news-card";
 import { CourtLines } from "@/components/sections/court-lines";
+import { SponsorLogo } from "@/components/sponsors/sponsor-logo";
+import { RecordStats } from "@/components/teams/record-stats";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { getNews, getSponsors } from "@/lib/data/content";
+import { finished } from "@/lib/data/match-utils";
+import { getSeasonMatches } from "@/lib/data/matches";
+import { getCurrentSeason, getPrimaryTeam, getTeamRecord } from "@/lib/data/teams";
 import { site } from "@/lib/site";
 
-/** Privremena početna stranica. Prava početna (hero, utakmice, novosti…) dolazi u fazi 3. */
-export default function Home() {
+function MoreLink({ href, children }: { href: string; children: string }) {
   return (
-    <section className="relative flex min-h-dvh items-center overflow-hidden bg-green-950 pt-28 pb-20 text-white">
+    <Link
+      href={href}
+      className="inline-flex items-center gap-2 font-display font-bold tracking-wider text-green-700 uppercase underline-offset-4 hover:underline"
+    >
+      {children}
+      <ArrowRight aria-hidden="true" className="size-4" />
+    </Link>
+  );
+}
+
+function Hero() {
+  return (
+    <section className="relative flex min-h-[88dvh] items-center overflow-hidden bg-green-950 pt-28 pb-20 text-white">
       <div
         aria-hidden="true"
         className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-green-800),transparent_65%)]"
@@ -30,7 +54,7 @@ export default function Home() {
             {site.name}
           </h1>
           <p className="max-w-md text-lg text-green-100">
-            Nova službena stranica kluba je u izradi.
+            Službena stranica Košarkaškog kluba Koprivnica.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <ButtonLink href="/utakmice" size="lg">
@@ -43,5 +67,114 @@ export default function Home() {
         </Reveal>
       </Container>
     </section>
+  );
+}
+
+async function SeasonSection() {
+  const [team, season, matches] = await Promise.all([
+    getPrimaryTeam(),
+    getCurrentSeason(),
+    getSeasonMatches(),
+  ]);
+  if (!team) return null;
+  const record = await getTeamRecord(team.id);
+  const results = finished(matches.filter((m) => m.team_id === team.id)).slice(0, 3);
+
+  return (
+    <section aria-labelledby="sezona" className="bg-neutral-50 py-20 sm:py-28">
+      <Container>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading
+            eyebrow={season ? `Sezona ${season.name}` : "Sezona"}
+            title={<span id="sezona">{team.name}</span>}
+          />
+          <MoreLink href={`/momcadi/${team.slug}`}>O momčadi</MoreLink>
+        </div>
+        <div className="mt-10">
+          <RecordStats record={record} />
+        </div>
+
+        <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
+          <h3 className="font-display text-3xl font-extrabold text-green-900 uppercase">
+            Zadnji rezultati
+          </h3>
+          <MoreLink href="/utakmice#rezultati">Svi rezultati</MoreLink>
+        </div>
+        {results.length ? (
+          <Reveal stagger={0.08} className="mt-6 grid gap-4 md:grid-cols-3">
+            {results.map((m) => (
+              <MatchCard key={m.id} match={m} />
+            ))}
+          </Reveal>
+        ) : (
+          <EmptyState className="mt-6" title="Još nema odigranih utakmica">
+            Rezultati se pojavljuju ovdje čim djelatnici kluba unesu prvu odigranu utakmicu.
+          </EmptyState>
+        )}
+      </Container>
+    </section>
+  );
+}
+
+async function NewsSection() {
+  const news = await getNews(3);
+  return (
+    <section aria-labelledby="novosti" className="py-20 sm:py-28">
+      <Container>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading eyebrow="Iz kluba" title={<span id="novosti">Novosti</span>} />
+          <MoreLink href="/novosti">Sve novosti</MoreLink>
+        </div>
+        {news.length ? (
+          <Reveal stagger={0.08} className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {news.map((n) => (
+              <NewsCard key={n.id} item={n} />
+            ))}
+          </Reveal>
+        ) : (
+          <EmptyState className="mt-10" title="Još nema objavljenih vijesti" />
+        )}
+      </Container>
+    </section>
+  );
+}
+
+async function SponsorsSection() {
+  const sponsors = await getSponsors();
+  if (!sponsors.length) return null;
+  return (
+    <section
+      aria-labelledby="sponzori"
+      className="border-t border-neutral-100 bg-white py-16 sm:py-20"
+    >
+      <Container>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <h2
+            id="sponzori"
+            className="font-display text-sm font-bold tracking-[0.3em] text-orange-700 uppercase"
+          >
+            Hvala našim sponzorima
+          </h2>
+          <MoreLink href="/sponzori">Svi sponzori</MoreLink>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {sponsors.slice(0, 10).map((s) => (
+            <SponsorLogo key={s.id} sponsor={s} />
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+export default function Home() {
+  return (
+    <>
+      <Hero />
+      <NextMatch />
+      <SeasonSection />
+      <NewsSection />
+      <SponsorsSection />
+    </>
   );
 }

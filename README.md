@@ -40,4 +40,12 @@ npm run dev                    # http://localhost:3000
 
 ## Faze
 
-0. Postavljanje ✅ · 1. Dizajn sustav · 2. Baza · 3. Javne stranice · 4. Admin · 5. Fotografije i privole · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
+0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin · 5. Fotografije i privole · 6. Newsletter i kontakt · 7. Animacije · 8. Kvaliteta · 9. Produkcija
+
+## Podaci na javnim stranicama
+
+- Svi upiti su u `src/lib/data/` i keširani su (`"use cache"` + `cacheLife` + `cacheTag`).
+  Admin nakon spremanja poziva `updateTag(tags.x)` pa se stranica odmah osvježi.
+- Javne stranice čitaju bazu isključivo anonimnim ključem; RLS određuje što je javno.
+- Igrači se čitaju samo iz maskiranih view-ova (`public_players`, `public_roster`):
+  maloljetnici imaju samo inicijal prezimena, bez biografije i zasebnog profila.
