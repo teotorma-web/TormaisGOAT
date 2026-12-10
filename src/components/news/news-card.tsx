@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { DemoBadge } from "@/components/ui/badge";
 import { formatDateShort } from "@/lib/data/format";
 import type { NewsItem } from "@/lib/data/content";
@@ -32,26 +33,29 @@ export function NewsCard({ item, featured = false }: { item: NewsItem; featured?
   const cover = mediaUrl(item.cover_image_path);
   return (
     <article className="card-link group relative flex flex-col overflow-hidden rounded-2xl border border-neutral-100 bg-white shadow-sm transition-shadow hover:shadow-lg">
-      <div
-        className={cn("relative overflow-hidden", featured ? "aspect-[16/10]" : "aspect-[16/9]")}
-      >
-        {cover ? (
-          <Image
-            src={cover}
-            alt={item.cover_alt ?? ""}
-            fill
-            sizes={
-              featured
-                ? "(min-width: 1024px) 50vw, 100vw"
-                : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            }
-            className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
-          />
-        ) : (
-          <CoverFallback className="transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
-        )}
-        {item.is_demo && <DemoBadge className="absolute top-3 left-3" />}
-      </div>
+      {/* Ista oznaka kao naslovna slika članka: slika "preleti" na stranicu vijesti. */}
+      <ViewTransition name={`vijest-${item.slug}`} share="morph" default="none">
+        <div
+          className={cn("relative overflow-hidden", featured ? "aspect-[16/10]" : "aspect-[16/9]")}
+        >
+          {cover ? (
+            <Image
+              src={cover}
+              alt={item.cover_alt ?? ""}
+              fill
+              sizes={
+                featured
+                  ? "(min-width: 1024px) 50vw, 100vw"
+                  : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+              }
+              className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+            />
+          ) : (
+            <CoverFallback className="transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+          )}
+          {item.is_demo && <DemoBadge className="absolute top-3 left-3" />}
+        </div>
+      </ViewTransition>
       <div className="flex flex-1 flex-col gap-3 p-5 sm:p-6">
         <p className="flex flex-wrap items-center gap-x-3 text-sm text-neutral-600">
           {item.published_at && (

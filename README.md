@@ -42,7 +42,7 @@ npm run dev                    # http://localhost:3000
 
 ## Faze
 
-0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt ✅ · 7. Animacije · 8. Kvaliteta · 9. Produkcija
+0. Postavljanje ✅ · 1. Dizajn sustav ✅ · 2. Baza ✅ · 3. Javne stranice ✅ · 4. Admin ✅ · 5. Fotografije i privole ✅ · 6. Newsletter i kontakt ✅ · 7. Animacije ✅ · 8. Kvaliteta · 9. Produkcija
 
 ## Podaci na javnim stranicama
 
@@ -96,3 +96,14 @@ npm run dev                    # http://localhost:3000
   Resendu), `CONTACT_INBOX`, a `NEXT_PUBLIC_SITE_URL` mora biti prava adresa stranice
   (poveznice u e-porukama). Bez ključa se u razvoju e-poruka ispiše u konzolu servera, a u
   produkciji se prijava na newsletter odbije s porukom.
+
+## Animacije
+
+- Naslovni blokovi ulaze čistim CSS-om (kreću s prvim iscrtavanjem, bez čekanja JS-a);
+  linije terena se iscrtaju, pozadina ima laganu paralaksu vezanu uz skrolanje.
+- Sadržaj niže na stranici pojavljuje se pri skrolanju (`Reveal`, GSAP); ono što je već
+  vidljivo pri učitavanju se ne skriva, pa nema treptanja. Brojke omjera se odbroje
+  (`CountUp`; čitač ekrana čita samo konačnu vrijednost).
+- Prijelazi stranica: React `<ViewTransition>` u `(public)/template.tsx`; naslovna slika vijesti
+  "preleti" s kartice na članak. Preglednici bez podrške jednostavno ne animiraju.
+- Uz postavku sustava „smanji kretanje” nema nijedne animacije ni glatkog skrolanja.

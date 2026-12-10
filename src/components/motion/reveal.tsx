@@ -21,6 +21,9 @@ export function Reveal({ children, className, y = 32, delay = 0, stagger }: Prop
     () => {
       const el = ref.current;
       if (!el) return;
+      // Sadržaj koji je već vidljiv pri učitavanju ne skrivamo (inače bi
+      // trepnuo: vidljiv iz HTML-a → sakriven → animiran).
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.from(stagger ? el.children : el, {

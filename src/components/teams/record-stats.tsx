@@ -1,3 +1,4 @@
+import { CountUp } from "@/components/motion/count-up";
 import type { TeamRecord } from "@/lib/data/teams";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,7 +21,7 @@ export function RecordStats({
     { label: "Utakmica", value: played },
     { label: "Pobjeda", value: wins, accent: true },
     { label: "Poraza", value: losses },
-    { label: "Koš razlika", value: diff > 0 ? `+${diff}` : diff },
+    { label: "Koš razlika", value: diff, prefix: diff > 0 ? "+" : "" },
   ];
 
   return (
@@ -56,7 +57,7 @@ export function RecordStats({
                     : "text-green-950",
               )}
             >
-              {s.value}
+              <CountUp value={s.value} prefix={s.prefix} />
             </dd>
           </div>
         ))}
@@ -71,7 +72,10 @@ export function RecordStats({
               dark ? "bg-white/10" : "bg-neutral-100",
             )}
           >
-            <div className="h-full rounded-full bg-orange-500" style={{ width: `${pct}%` }} />
+            <div
+              className="grow-in-view h-full rounded-full bg-orange-500"
+              style={{ width: `${pct}%` }}
+            />
           </div>
           <p className={cn("mt-2 text-sm", dark ? "text-green-100" : "text-neutral-600")}>
             {pct} % pobjeda · doma {record?.home_wins ?? 0}, u gostima {record?.away_wins ?? 0}{" "}

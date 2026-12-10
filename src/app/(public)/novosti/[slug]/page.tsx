@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 import { DetailSkeleton } from "@/components/sections/detail-skeleton";
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
@@ -82,17 +82,19 @@ async function Content({ params }: Pick<PageProps<"/novosti/[slug]">, "params">)
       <article className="py-16 sm:py-20">
         <Container className="max-w-3xl">
           {cover && (
-            <figure className="-mt-28 mb-12 overflow-hidden rounded-2xl shadow-xl sm:-mt-36">
-              <Image
-                src={cover}
-                alt={article.cover_alt ?? ""}
-                width={1200}
-                height={675}
-                sizes="(min-width: 768px) 48rem, 100vw"
-                className="aspect-video w-full object-cover"
-                priority
-              />
-            </figure>
+            <ViewTransition name={`vijest-${article.slug}`} share="morph" default="none">
+              <figure className="-mt-28 mb-12 overflow-hidden rounded-2xl shadow-xl sm:-mt-36">
+                <Image
+                  src={cover}
+                  alt={article.cover_alt ?? ""}
+                  width={1200}
+                  height={675}
+                  sizes="(min-width: 768px) 48rem, 100vw"
+                  className="aspect-video w-full object-cover"
+                  priority
+                />
+              </figure>
+            </ViewTransition>
           )}
           {article.content ? (
             <RichText content={article.content} />

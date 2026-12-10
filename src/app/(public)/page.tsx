@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { MatchCard } from "@/components/matches/match-card";
 import { NextMatch } from "@/components/matches/next-match";
 import { Reveal } from "@/components/motion/reveal";
@@ -33,30 +34,43 @@ function MoreLink({ href, children }: { href: string; children: string }) {
 function Hero() {
   return (
     <section className="relative flex min-h-[88dvh] items-center overflow-hidden bg-green-950 pt-28 pb-20 text-white">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-green-800),transparent_65%)]"
-      />
-      <CourtLines />
+      <div aria-hidden="true" className="hero-drift absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,var(--color-green-800),transparent_65%)]" />
+        <CourtLines animated />
+      </div>
       <Container className="relative">
-        <Reveal stagger={0.12} className="flex flex-col items-center gap-7 text-center">
+        <div className="flex flex-col items-center gap-7 text-center">
           <Image
             src="/brand/kk-koprivnica-logo.png"
             alt="Grb KK Koprivnica"
             width={180}
             height={206}
             priority
+            className="enter"
+            style={{ "--enter-y": "12px" } as CSSProperties}
           />
-          <p className="font-display text-lg font-semibold tracking-[0.3em] text-yellow-400 uppercase">
+          <p
+            style={{ "--enter-delay": "120ms" } as CSSProperties}
+            className="enter font-display text-lg font-semibold tracking-[0.3em] text-yellow-400 uppercase"
+          >
             Od {site.foundedYear}.
           </p>
-          <h1 className="font-display text-6xl leading-none font-extrabold uppercase sm:text-8xl lg:text-9xl">
+          <h1
+            style={{ "--enter-delay": "200ms" } as CSSProperties}
+            className="enter font-display text-6xl leading-none font-extrabold uppercase sm:text-8xl lg:text-9xl"
+          >
             {site.name}
           </h1>
-          <p className="max-w-md text-lg text-green-100">
+          <p
+            style={{ "--enter-delay": "320ms" } as CSSProperties}
+            className="enter max-w-md text-lg text-green-100"
+          >
             Službena stranica Košarkaškog kluba Koprivnica.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div
+            style={{ "--enter-delay": "420ms" } as CSSProperties}
+            className="enter flex flex-wrap justify-center gap-3"
+          >
             <ButtonLink href="/utakmice" size="lg">
               Utakmice
             </ButtonLink>
@@ -64,7 +78,7 @@ function Hero() {
               Novosti
             </ButtonLink>
           </div>
-        </Reveal>
+        </div>
       </Container>
     </section>
   );
@@ -157,11 +171,15 @@ async function SponsorsSection() {
           </h2>
           <MoreLink href="/sponzori">Svi sponzori</MoreLink>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <Reveal
+          stagger={0.05}
+          y={16}
+          className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5"
+        >
           {sponsors.slice(0, 10).map((s) => (
             <SponsorLogo key={s.id} sponsor={s} />
           ))}
-        </div>
+        </Reveal>
       </Container>
     </section>
   );

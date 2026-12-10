@@ -136,3 +136,115 @@ a.stretched::after {
 .rich-text hr {
   border-color: var(--color-neutral-100);
 }
+
+/* ==========================================================================
+ * Animacije (faza 7). Sve su unutar no-preference: tko u sustavu traži manje
+ * kretanja, vidi sadržaj odmah i bez pomicanja.
+ * ======================================================================== */
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--enter-y, 24px));
+  }
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(18%);
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Ulazak naslovnih blokova: čisti CSS, kreće s prvim iscrtavanjem (bez čekanja JS-a). */
+  .enter {
+    animation: enter-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+
+  /* Linije terena se "iscrtaju" (svaki oblik ima pathLength="1"). */
+  .court-draw > * {
+    stroke-dasharray: 1;
+    animation: draw-line 1.8s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  .court-draw > :nth-child(2n) {
+    animation-delay: 0.15s;
+  }
+  .court-draw > :nth-child(3n) {
+    animation-delay: 0.3s;
+  }
+
+  /* Paralaksa pozadine naslovnog bloka, vezana uz skrolanje (bez JS-a). */
+  @supports (animation-timeline: scroll()) {
+    .hero-drift {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+
+  /* Traka postotka pobjeda raste kad dođe u vidno polje. */
+  @supports (animation-timeline: view()) {
+    .grow-in-view {
+      transform-origin: left;
+      animation: grow-x linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 35%;
+    }
+  }
+}
+
+/* --------------------------------------------------- prijelazi stranica */
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes vt-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+
+::view-transition-old(.page-exit) {
+  animation: vt-fade-out 140ms ease-in both;
+}
+::view-transition-new(.page-enter) {
+  animation: vt-rise-in 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
+}
+::view-transition-group(.morph) {
+  animation-duration: 420ms;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: vt-blur;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
