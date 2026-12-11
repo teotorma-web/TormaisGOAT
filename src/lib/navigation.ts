@@ -34,6 +34,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   {
     title: "Info",
     items: [
+      { href: "/upisi", label: "Upiši dijete" },
       { href: "/kontakt", label: "Kontakt" },
       { href: "/privatnost", label: "Pravila privatnosti" },
     ],

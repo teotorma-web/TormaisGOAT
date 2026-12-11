@@ -72,6 +72,17 @@ export default async function Page() {
             </p>
           </Section>
 
+          <Section title="Upis u školu košarke">
+            <p>
+              Za upit o upisu spremamo ime i prezime roditelja ili skrbnika, e-mail adresu, telefon
+              (ako ga upišete), dobnu skupinu djeteta i vašu napomenu. Ime i druge podatke o djetetu
+              ovim obrascem ne prikupljamo. Podatke koristimo isključivo za dogovor oko upisa i
+              probnog treninga (pravna osnova: vaša privola i poduzimanje radnji na vaš zahtjev),
+              vide ih samo ovlašteni djelatnici kluba, a riješene upite brišemo najkasnije nakon 12
+              mjeseci.
+            </p>
+          </Section>
+
           <Section title="Newsletter">
             <p>
               Za newsletter spremamo samo e-mail adresu i vrijeme prijave, potvrde ili odjave.
@@ -99,14 +110,21 @@ export default async function Page() {
               Stranica posjetiteljima ne postavlja kolačiće za praćenje ni oglašavanje. Kolačić za
               prijavu koriste samo djelatnici kluba u administraciji stranice.
             </p>
+            <p>
+              Za ukupnu statistiku posjeta (koliko je posjeta bilo i koje su stranice najčitanije)
+              koristimo Vercel Web Analytics. Ta usluga ne koristi kolačiće i ne prati vas između
+              stranica ni dana: posjeti se broje skraćenim, dnevno promjenjivim zapisom, a klub vidi
+              samo zbirne brojke (stranica, zemlja, vrsta uređaja i preglednika). Podatke koristimo
+              za poboljšanje stranice i izvještaje sponzorima.
+            </p>
           </Section>
 
           <Section title="Tko još ima pristup podacima">
             <p>
               Podaci se čuvaju kod pružatelja usluga s kojima klub ima ugovor o obradi: Supabase
               (baza podataka i pohrana datoteka, poslužitelji u EU – Frankfurt), Vercel (smještaj
-              stranice) i Resend (slanje e-pošte). Podatke ne prodajemo i ne dijelimo u marketinške
-              svrhe.
+              stranice i statistika posjeta) i Resend (slanje e-pošte). Podatke ne prodajemo i ne
+              dijelimo u marketinške svrhe.
             </p>
           </Section>
 

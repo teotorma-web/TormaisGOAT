@@ -34,6 +34,7 @@ const settingsSchema = z.object({
       .optional(),
   ),
   home_venue: zOptionalText(200),
+  enrollment_info: zOptionalText(4000),
   facebook: zOptionalUrl,
   instagram: zOptionalUrl,
   youtube: zOptionalUrl,
@@ -59,6 +60,7 @@ export async function saveSettings(_prev: ActionState, formData: FormData): Prom
         email: v.email ?? null,
         phone: v.phone ?? null,
         home_venue: v.home_venue ?? null,
+        enrollment_info: v.enrollment_info ?? null,
         social_links,
       })
       .eq("id", 1);

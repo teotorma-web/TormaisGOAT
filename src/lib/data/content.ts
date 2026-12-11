@@ -167,7 +167,9 @@ export async function getSiteSettings() {
 
   const { data, error } = await db()
     .from("site_settings")
-    .select("club_name, founded_year, address, email, phone, home_venue, social_links")
+    .select(
+      "club_name, founded_year, address, email, phone, home_venue, social_links, enrollment_info",
+    )
     .eq("id", 1)
     .maybeSingle();
   if (error) fail("postavke kluba", error);

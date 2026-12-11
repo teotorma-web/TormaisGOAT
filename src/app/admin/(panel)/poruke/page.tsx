@@ -10,14 +10,17 @@ export const metadata: Metadata = { title: "Poruke" };
 
 export default async function Page({ searchParams }: PageProps<"/admin/poruke">) {
   const { supabase } = await requirePageRole(EDITORS);
-  const all = (await searchParams).prikaz === "sve";
+  const prikaz = (await searchParams).prikaz;
+  const all = prikaz === "sve";
+  const upisi = prikaz === "upisi";
 
   let query = supabase
     .from("contact_messages")
-    .select("id, name, email, subject, message, handled, created_at")
+    .select("id, kind, name, email, phone, age_group, subject, message, handled, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
-  if (!all) query = query.eq("handled", false);
+  if (upisi) query = query.eq("kind", "upis");
+  else if (!all) query = query.eq("handled", false);
   const { data: messages } = await query;
 
   const tab = (active: boolean) =>
@@ -27,12 +30,23 @@ export default async function Page({ searchParams }: PageProps<"/admin/poruke">)
     <>
       <PageHeader
         title="Poruke"
-        description="Upiti poslani obrascem na stranici Kontakt. Odgovarate s vlastite e-pošte; poruke čuvajte samo dok su potrebne."
+        description="Upiti s obrazaca Kontakt i Upiši dijete. Odgovarate s vlastite e-pošte; poruke čuvajte samo dok su potrebne."
         actions={<PurgeOld />}
       />
       <nav aria-label="Prikaz poruka" className="mb-6 flex gap-2">
-        <Link href="/admin/poruke" className={tab(!all)} aria-current={!all ? "page" : undefined}>
+        <Link
+          href="/admin/poruke"
+          className={tab(!all && !upisi)}
+          aria-current={!all && !upisi ? "page" : undefined}
+        >
           Neriješene
+        </Link>
+        <Link
+          href="/admin/poruke?prikaz=upisi"
+          className={tab(upisi)}
+          aria-current={upisi ? "page" : undefined}
+        >
+          Upisi
         </Link>
         <Link
           href="/admin/poruke?prikaz=sve"
@@ -61,11 +75,39 @@ export default async function Page({ searchParams }: PageProps<"/admin/poruke">)
                     · {formatDateShort(m.created_at)} {formatTime(m.created_at)}
                   </p>
                 </div>
-                <Pill tone={m.handled ? "green" : "orange"}>
-                  {m.handled ? "Riješeno" : "Čeka odgovor"}
-                </Pill>
+                <div className="flex flex-wrap gap-2">
+                  {m.kind === "upis" && <Pill tone="yellow">Upis</Pill>}
+                  <Pill tone={m.handled ? "green" : "orange"}>
+                    {m.handled ? "Riješeno" : "Čeka odgovor"}
+                  </Pill>
+                </div>
               </div>
-              <p className="mt-4 whitespace-pre-wrap text-neutral-800">{m.message}</p>
+              {(m.phone || m.age_group) && (
+                <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                  {m.age_group && (
+                    <div className="flex gap-1">
+                      <dt className="text-neutral-600">Dob djeteta:</dt>
+                      <dd className="font-semibold text-green-950">{m.age_group}</dd>
+                    </div>
+                  )}
+                  {m.phone && (
+                    <div className="flex gap-1">
+                      <dt className="text-neutral-600">Telefon:</dt>
+                      <dd>
+                        <a
+                          href={`tel:${m.phone.replace(/[^\d+]/g, "")}`}
+                          className="font-semibold text-green-700 underline-offset-4 hover:underline"
+                        >
+                          {m.phone}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              )}
+              {m.message !== "—" && (
+                <p className="mt-4 whitespace-pre-wrap text-neutral-800">{m.message}</p>
+              )}
               <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-neutral-100 pt-4">
                 <a
                   href={`mailto:${m.email}?subject=${encodeURIComponent(`Re: ${m.subject || "Vaš upit KK Koprivnica"}`)}`}
@@ -80,7 +122,13 @@ export default async function Page({ searchParams }: PageProps<"/admin/poruke">)
           ))}
         </ul>
       ) : (
-        <Empty>{all ? "Još nema poruka." : "Nema neriješenih poruka. 👍"}</Empty>
+        <Empty>
+          {upisi
+            ? "Još nema upita za upis."
+            : all
+              ? "Još nema poruka."
+              : "Nema neriješenih poruka. 👍"}
+        </Empty>
       )}
     </>
   );

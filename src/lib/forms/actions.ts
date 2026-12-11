@@ -6,6 +6,7 @@ import type { ActionState } from "@/lib/admin/action-state";
 import { emailButton, emailLayout, escapeHtml, sendEmail } from "@/lib/email";
 import { site } from "@/lib/site";
 import { createServiceClient } from "@/lib/supabase/admin";
+import { AGE_GROUPS } from "./enrollment";
 import { looksLikeBot, normalizeEmail } from "./spam";
 
 /*
@@ -247,6 +248,92 @@ export async function sendContactMessage(_prev: ActionState, formData: FormData)
         "Odgovorom na ovu e-poruku pišete izravno pošiljatelju.",
       ),
       idempotencyKey: `contact-${saved.id}`,
+    });
+  }
+  return ok(thanks);
+}
+
+/* ---------------------------------------------------------- upis djeteta */
+
+const enrollmentSchema = z.object({
+  name: z
+    .string({ error: "Upišite ime i prezime." })
+    .trim()
+    .min(2, "Upišite ime i prezime roditelja.")
+    .max(120, "Najviše 120 znakova."),
+  email: zEmail,
+  phone: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z
+      .string()
+      .trim()
+      .regex(/^[+\d][\d\s/()-]{5,24}$/, "Upišite valjan broj telefona (npr. 091 234 5678).")
+      .optional(),
+  ),
+  age_group: z.enum(AGE_GROUPS, { error: "Odaberite dobnu skupinu." }),
+  message: z.preprocess(
+    (v) => (typeof v === "string" && v.trim() === "" ? undefined : v),
+    z.string().trim().max(2000, "Najviše 2000 znakova.").optional(),
+  ),
+  privola: zAgree("Potrebna je vaša suglasnost za obradu podataka."),
+});
+
+export async function sendEnrollmentRequest(_prev: ActionState, formData: FormData) {
+  const form = formObject(formData);
+  const now = Date.now();
+  const thanks = "Hvala! Upit je zaprimljen – javit ćemo vam se s terminom probnog treninga.";
+  if (looksLikeBot(form, now, 3000)) return ok(thanks);
+
+  const parsed = enrollmentSchema.safeParse(form);
+  if (!parsed.success) return fail("Provjerite označena polja.", firstErrors(parsed.error));
+  const v = { ...parsed.data, email: normalizeEmail(parsed.data.email) };
+
+  const db = createServiceClient();
+  const [perSender, total] = await Promise.all([
+    db
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("email", v.email)
+      .gt("created_at", minutesAgo(now, 60)),
+    db
+      .from("contact_messages")
+      .select("id", { count: "exact", head: true })
+      .gt("created_at", minutesAgo(now, 10)),
+  ]);
+  if ((perSender.count ?? 0) >= 3) {
+    return fail("Upit smo već zaprimili. Javit ćemo se uskoro – pokušajte kasnije.");
+  }
+  if ((total.count ?? 0) >= 30) return fail("Trenutno primamo previše upita. Pokušajte kasnije.");
+
+  const subject = `Upis u školu košarke (${v.age_group})`;
+  const { data: saved, error } = await db
+    .from("contact_messages")
+    .insert({
+      kind: "upis",
+      name: v.name,
+      email: v.email,
+      phone: v.phone ?? null,
+      age_group: v.age_group,
+      subject,
+      message: v.message ?? "—",
+    })
+    .select("id")
+    .single();
+  if (error) return fail("Slanje nije uspjelo. Pokušajte ponovno.");
+
+  const inbox = process.env.CONTACT_INBOX;
+  if (inbox) {
+    await sendEmail({
+      to: inbox,
+      replyTo: v.email,
+      subject: `Novi upis: ${v.name} (${v.age_group})`.slice(0, 180),
+      text: `Roditelj: ${v.name} <${v.email}>\nTelefon: ${v.phone ?? "—"}\nDobna skupina: ${v.age_group}\n\n${v.message ?? ""}\n\nSvi upiti: ${site.url}/admin/poruke?prikaz=upisi`,
+      html: emailLayout(
+        "Novi upit za upis",
+        `<p style="margin:0 0 8px"><strong>Roditelj:</strong> ${escapeHtml(v.name)} &lt;${escapeHtml(v.email)}&gt;</p><p style="margin:0 0 8px"><strong>Telefon:</strong> ${escapeHtml(v.phone ?? "—")}</p><p style="margin:0 0 16px"><strong>Dobna skupina:</strong> ${escapeHtml(v.age_group)}</p>${v.message ? `<p style="margin:0;white-space:pre-wrap;line-height:1.5">${escapeHtml(v.message)}</p>` : ""}${emailButton(`${site.url}/admin/poruke?prikaz=upisi`, "Otvori u adminu")}`,
+        "Odgovorom na ovu e-poruku pišete izravno roditelju.",
+      ),
+      idempotencyKey: `enrollment-${saved.id}`,
     });
   }
   return ok(thanks);

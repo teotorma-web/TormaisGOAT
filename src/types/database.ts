@@ -120,31 +120,40 @@ export type Database = {
       }
       contact_messages: {
         Row: {
+          age_group: string | null
           created_at: string
           email: string
           handled: boolean
           id: string
+          kind: string
           message: string
           name: string
+          phone: string | null
           subject: string | null
         }
         ComputedFields: never
         Insert: {
+          age_group?: string | null
           created_at?: string
           email: string
           handled?: boolean
           id?: string
+          kind?: string
           message: string
           name: string
+          phone?: string | null
           subject?: string | null
         }
         Update: {
+          age_group?: string | null
           created_at?: string
           email?: string
           handled?: boolean
           id?: string
+          kind?: string
           message?: string
           name?: string
+          phone?: string | null
           subject?: string | null
         }
         Relationships: []
@@ -720,6 +729,7 @@ export type Database = {
           address: string | null
           club_name: string
           email: string | null
+          enrollment_info: string | null
           founded_year: number | null
           home_venue: string | null
           id: number
@@ -732,6 +742,7 @@ export type Database = {
           address?: string | null
           club_name?: string
           email?: string | null
+          enrollment_info?: string | null
           founded_year?: number | null
           home_venue?: string | null
           id?: number
@@ -743,6 +754,7 @@ export type Database = {
           address?: string | null
           club_name?: string
           email?: string | null
+          enrollment_info?: string | null
           founded_year?: number | null
           home_venue?: string | null
           id?: number

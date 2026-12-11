@@ -32,6 +32,7 @@ export default async function Page() {
           email: data?.email ?? null,
           phone: data?.phone ?? null,
           home_venue: data?.home_venue ?? null,
+          enrollment_info: data?.enrollment_info ?? null,
           social,
         }}
       />

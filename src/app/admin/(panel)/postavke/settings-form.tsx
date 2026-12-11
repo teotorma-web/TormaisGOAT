@@ -17,6 +17,7 @@ export type SettingsValues = {
   email: string | null;
   phone: string | null;
   home_venue: string | null;
+  enrollment_info: string | null;
   social: Record<string, string>;
 };
 
@@ -55,6 +56,18 @@ export function SettingsForm({ values }: { values: SettingsValues }) {
           type="tel"
           placeholder="+385 …"
           defaultValue={values.phone ?? ""}
+        />
+      </FieldGroup>
+      <FieldGroup legend="Upis u školu košarke (prikazuje se na stranici Upiši dijete)">
+        <TextArea
+          name="enrollment_info"
+          label="Termini treninga, dvorana, članarina"
+          rows={6}
+          placeholder={
+            "npr.\nU8 i U10: ponedjeljak i srijeda 17:00–18:00\nU12: utorak i četvrtak 18:00–19:30"
+          }
+          defaultValue={values.enrollment_info ?? ""}
+          className="sm:col-span-2"
         />
       </FieldGroup>
       <FieldGroup legend="Društvene mreže">

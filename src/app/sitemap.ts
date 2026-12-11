@@ -25,6 +25,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url("/galerije"), changeFrequency: "weekly", priority: 0.6 },
     { url: url("/sponzori"), changeFrequency: "monthly", priority: 0.5 },
     { url: url("/povijest"), changeFrequency: "yearly", priority: 0.5 },
+    { url: url("/upisi"), changeFrequency: "monthly", priority: 0.8 },
     { url: url("/kontakt"), changeFrequency: "yearly", priority: 0.5 },
     { url: url("/privatnost"), changeFrequency: "yearly", priority: 0.2 },
   ];

@@ -28,7 +28,7 @@ export function ContactForm() {
         name="subject"
         label="Tema"
         maxLength={160}
-        placeholder="npr. upis u školu košarke"
+        placeholder="npr. suradnja, sponzorstvo, utakmice"
       />
       <PublicInput name="message" label="Poruka" required multiline maxLength={5000} />
       <PublicConsent name="privola">
@@ -39,8 +39,11 @@ export function ContactForm() {
         ).
       </PublicConsent>
       <p className="text-sm text-green-100">
-        Za upis djeteta u školu košarke dovoljno je ime roditelja i kontakt – podatke o djetetu ne
-        šaljite ovim obrascem.
+        Za upis djeteta u školu košarke koristite obrazac na stranici{" "}
+        <Link href="/upisi" className="underline underline-offset-2 hover:text-white">
+          Upiši dijete
+        </Link>
+        .
       </p>
       <div>
         <PublicSubmit>Pošalji poruku</PublicSubmit>

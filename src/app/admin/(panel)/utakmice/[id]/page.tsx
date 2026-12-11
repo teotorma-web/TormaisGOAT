@@ -10,6 +10,7 @@ import {
 import { isoToZagrebInput } from "@/lib/admin/zagreb-time";
 import { EDITORS, requirePageRole } from "@/lib/auth";
 import { MatchForm } from "../match-form";
+import { SocialImage } from "./social-image";
 
 export const metadata: Metadata = { title: "Uredi utakmicu" };
 
@@ -46,6 +47,11 @@ export default async function Page({ params, searchParams }: PageProps<"/admin/u
         opponents={opponents}
         venues={venues}
         competitions={competitions}
+      />
+      <SocialImage
+        id={match.id}
+        finished={match.status === "finished"}
+        updatedAt={match.updated_at}
       />
     </>
   );

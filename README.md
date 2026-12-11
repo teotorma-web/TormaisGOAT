@@ -120,3 +120,14 @@ npm run dev                    # http://localhost:3000
   prakse i SEO 100.
 - **Sigurnosna zaglavlja** (`next.config.ts`): zabrana umetanja u tuđi okvir, nosniff,
   Referrer-Policy, Permissions-Policy.
+
+## Alati za rast kluba
+
+- **Upiši dijete** (`/upisi`): obrazac za roditelje (ime roditelja, kontakt, dobna skupina –
+  bez podataka o djetetu). Upiti stižu u admin → Poruke → Upisi i na `CONTACT_INBOX`. Termine
+  treninga klub upisuje u admin → Postavke. Gumb „Upiši dijete” je u zaglavlju i na početnoj.
+- **Slika za društvene mreže**: na uređivanju utakmice u adminu – slika rezultata (završena
+  utakmica) ili najave (zakazana), 1080 × 1350, spremna za Instagram i Facebook
+  (`src/lib/social/match-image.tsx`, font Barlow Condensed pod licencom OFL).
+- **Statistika posjeta**: Vercel Web Analytics, bez kolačića; admin i parametri adresa se ne
+  bilježe. Uključuje se u Vercelu (projekt → Analytics → Enable).

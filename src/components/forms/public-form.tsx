@@ -241,3 +241,67 @@ export function PublicSubmit({ children, className }: { children: ReactNode; cla
     </button>
   );
 }
+
+export function PublicSelect({
+  name,
+  label,
+  options,
+  required,
+}: {
+  name: string;
+  label: string;
+  options: readonly string[];
+  required?: boolean;
+}) {
+  const id = useId();
+  const { error, dark } = useField(name);
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label
+        htmlFor={id}
+        className={cn("text-sm font-semibold", dark ? "text-white" : "text-neutral-800")}
+      >
+        {label}
+        {required && (
+          <span aria-hidden="true" className={dark ? "text-orange-300" : "text-orange-700"}>
+            {" "}
+            *
+          </span>
+        )}
+      </label>
+      <select
+        id={id}
+        name={name}
+        required={required}
+        defaultValue=""
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-e` : undefined}
+        className={cn(
+          inputBase,
+          "appearance-auto",
+          dark
+            ? "border-white/25 bg-green-950 text-white"
+            : "border-neutral-300 bg-white text-neutral-900",
+          error && (dark ? "border-orange-300" : "border-orange-700"),
+        )}
+      >
+        <option value="" disabled>
+          Odaberite…
+        </option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <p
+          id={`${id}-e`}
+          className={cn("text-sm font-medium", dark ? "text-orange-300" : "text-orange-700")}
+        >
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

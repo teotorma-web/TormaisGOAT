@@ -96,8 +96,17 @@ export function MobileNav() {
           </ul>
         </nav>
 
-        <div className="px-5 pb-8 sm:px-8">
-          <ButtonLink href="/utakmice" onClick={close} size="lg" className="w-full">
+        <div className="flex flex-col gap-3 px-5 pb-8 sm:px-8">
+          <ButtonLink href="/upisi" onClick={close} size="lg" className="w-full">
+            Upiši dijete
+          </ButtonLink>
+          <ButtonLink
+            href="/utakmice"
+            onClick={close}
+            size="lg"
+            variant="outlineLight"
+            className="w-full"
+          >
             Raspored utakmica
           </ButtonLink>
         </div>

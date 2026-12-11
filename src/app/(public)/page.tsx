@@ -150,6 +150,35 @@ async function NewsSection() {
   );
 }
 
+function EnrollmentCta() {
+  return (
+    <section
+      aria-labelledby="upis"
+      className="relative overflow-hidden bg-green-900 py-16 text-white sm:py-20"
+    >
+      <Container className="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+        <div className="max-w-2xl">
+          <p className="font-display text-sm font-bold tracking-[0.3em] text-yellow-400 uppercase">
+            Škola košarke
+          </p>
+          <h2
+            id="upis"
+            className="mt-3 font-display text-5xl leading-none font-extrabold uppercase sm:text-6xl"
+          >
+            Upiši dijete na košarku
+          </h2>
+          <p className="mt-4 text-lg text-green-100">
+            Pošaljite kratki upit i dogovorite probni trening za svoje dijete.
+          </p>
+        </div>
+        <ButtonLink href="/upisi" size="lg">
+          Upiši dijete
+        </ButtonLink>
+      </Container>
+    </section>
+  );
+}
+
 async function SponsorsSection() {
   const sponsors = await getSponsors();
   if (!sponsors.length) return null;
@@ -208,6 +237,7 @@ export default function Home() {
       <NextMatch />
       <SeasonSection />
       <NewsSection />
+      <EnrollmentCta />
       <SponsorsSection />
     </>
   );

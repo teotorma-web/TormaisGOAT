@@ -34,8 +34,8 @@ export function SiteHeader() {
           <NavLinks />
         </nav>
         <div className="flex items-center gap-3">
-          <ButtonLink href="/utakmice" size="sm" className="hidden sm:inline-flex">
-            Utakmice
+          <ButtonLink href="/upisi" size="sm" className="hidden sm:inline-flex">
+            Upiši dijete
           </ButtonLink>
           <MobileNav />
         </div>
